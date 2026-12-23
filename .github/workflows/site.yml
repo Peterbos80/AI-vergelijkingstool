@@ -113,7 +113,11 @@ jobs:
         run: |
           if git ls-remote --exit-code --heads origin "$STATE_BRANCH" >/dev/null 2>&1; then
             git fetch --depth=1 origin "$STATE_BRANCH"
-            git show "origin/$STATE_BRANCH:state.sql.gz" | gunzip | psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 >/dev/null
+            # The runner's pg_dump can be newer than the postgres service: drop the
+            # settings an older server does not know (pg_dump 17+ writes transaction_timeout).
+            git show "origin/$STATE_BRANCH:state.sql.gz" | gunzip \
+              | sed -e '/^SET transaction_timeout = /d' \
+              | psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 >/dev/null
             echo "restored=true" >> "$GITHUB_OUTPUT"
           else
             echo "restored=false" >> "$GITHUB_OUTPUT"
