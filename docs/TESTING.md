@@ -58,7 +58,7 @@ To add a case, append it to `GOLDEN` with an id, the query, the locale and the e
 
 ## Visual baselines
 
-Baselines live in `tests/e2e/__screenshots__/` and are Linux/Chromium (CI uses ubuntu-latest with Playwright's Chromium). After an intended UI change:
+Baselines live in `tests/e2e/__screenshots__/` and are Linux/Chromium (CI pins ubuntu-24.04 with Playwright's Chromium: the pinned Playwright does not install on Ubuntu 26.04, and a pinned image keeps the baselines stable). After an intended UI change:
 
 ```bash
 npm run build && npx playwright test visual --update-snapshots
